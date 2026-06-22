@@ -1,0 +1,610 @@
+python3 - << 'PY'
+content = open('/dev/stdin').read() if False else None
+
+html = r"""<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HSK 6 — Bài 34: 为文物而生的人</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hanzi-writer/3.5.3/hanzi-writer.min.js"></script>
+<style>
+  :root {
+    --red:#c0392b;--red-light:#fdf2f2;--red-mid:#e74c3c;
+    --gold:#d4a017;--gold-light:#fdf8ec;
+    --green:#27ae60;--green-light:#eafaf1;
+    --blue:#2980b9;--blue-light:#eaf4fb;
+    --gray:#555;--border:#ddd;--bg:#fafafa;--white:#fff;
+    --radius:12px;--shadow:0 2px 12px rgba(0,0,0,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI',sans-serif;background:var(--bg);color:#333;min-height:100vh;}
+  header{background:linear-gradient(135deg,#c0392b,#922b21);color:#fff;padding:20px 24px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.2);}
+  header h1{font-size:1.5rem;}
+  header p{font-size:.9rem;opacity:.85;margin-top:4px;}
+  nav{display:flex;background:#fff;border-bottom:2px solid var(--red);overflow-x:auto;}
+  nav button{flex:1;min-width:85px;padding:13px 6px;border:none;background:none;font-size:.82rem;font-weight:600;color:var(--gray);cursor:pointer;border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap;}
+  nav button:hover{background:var(--red-light);color:var(--red);}
+  nav button.active{color:var(--red);border-bottom-color:var(--red);background:var(--red-light);}
+  section{display:none;padding:20px 16px;max-width:960px;margin:0 auto;}
+  section.active{display:block;}
+  .card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:16px;}
+  .card h2{font-size:1.1rem;color:var(--red);margin-bottom:12px;border-bottom:1px solid #f0d0d0;padding-bottom:8px;}
+
+  /* FLASHCARD */
+  .fc-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px;}
+  .fc-controls select,.fc-controls input[type=range]{border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:.85rem;}
+  #fc-progress{font-size:.8rem;color:var(--gray);margin-left:auto;}
+  .fc-scene{perspective:1000px;width:100%;max-width:500px;height:260px;margin:0 auto 20px;cursor:pointer;}
+  .fc-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,0,.2,1);}
+  .fc-inner.flipped{transform:rotateY(180deg);}
+  .fc-front,.fc-back{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;box-shadow:var(--shadow);}
+  .fc-front{background:linear-gradient(135deg,#fff1f0,#fff);border:2px solid #f5c6c6;}
+  .fc-back{background:linear-gradient(135deg,#eafaf1,#fff);border:2px solid #a9dfbf;transform:rotateY(180deg);}
+  .fc-char{font-size:4rem;color:var(--red);line-height:1;margin-bottom:6px;}
+  .fc-pinyin{font-size:1.3rem;color:var(--blue);margin-bottom:4px;}
+  .fc-type{font-size:.75rem;color:#999;background:#f0f0f0;border-radius:20px;padding:2px 10px;}
+  .fc-meaning{font-size:1.25rem;font-weight:700;color:var(--green);margin-bottom:8px;}
+  .fc-sentence{font-size:.85rem;color:var(--gray);line-height:1.5;}
+  .fc-hint{font-size:.7rem;color:#bbb;position:absolute;bottom:10px;}
+  .fc-nav{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;}
+
+  /* BUTTONS */
+  .btn{padding:10px 20px;border-radius:30px;border:none;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s;}
+  .btn-red{background:var(--red);color:#fff;}.btn-red:hover{background:#a93226;}
+  .btn-green{background:var(--green);color:#fff;}.btn-green:hover{background:#1e8449;}
+  .btn-blue{background:var(--blue);color:#fff;}.btn-blue:hover{background:#1f618d;}
+  .btn-gray{background:#eee;color:var(--gray);}.btn-gray:hover{background:#ddd;}
+  .btn-gold{background:var(--gold);color:#fff;}.btn-gold:hover{background:#b8860b;}
+  .tts-badge{display:inline-flex;align-items:center;gap:6px;background:var(--blue-light);color:var(--blue);border-radius:20px;padding:4px 12px;font-size:.8rem;cursor:pointer;border:1px solid #aed6f1;margin-bottom:10px;}
+  .tts-badge:hover{background:var(--blue);color:#fff;}
+
+  /* QUIZ */
+  .quiz-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px;}
+  .quiz-score{font-size:.85rem;color:var(--gray);}
+  .quiz-score span{font-weight:700;color:var(--red);}
+  #quiz-question{font-size:1.05rem;font-weight:600;line-height:1.5;margin-bottom:16px;}
+  #quiz-char-big{font-size:3rem;display:block;color:var(--red);text-align:center;margin-bottom:4px;}
+  #quiz-pinyin-hint{font-size:1rem;color:var(--blue);text-align:center;margin-bottom:12px;}
+  .options-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+  .opt-btn{padding:14px 12px;border:2px solid var(--border);background:var(--white);border-radius:10px;cursor:pointer;font-size:.88rem;text-align:left;transition:all .2s;line-height:1.4;}
+  .opt-btn:hover:not(:disabled){border-color:var(--blue);background:var(--blue-light);}
+  .opt-btn.correct{border-color:var(--green);background:var(--green-light);color:var(--green);font-weight:700;}
+  .opt-btn.wrong{border-color:var(--red-mid);background:var(--red-light);color:var(--red-mid);}
+  .opt-btn:disabled{cursor:default;}
+  #quiz-feedback{font-size:.88rem;min-height:24px;padding:8px;border-radius:8px;margin-bottom:10px;}
+  #quiz-feedback.correct{background:var(--green-light);color:var(--green);}
+  #quiz-feedback.wrong{background:var(--red-light);color:var(--red-mid);}
+  .quiz-type-selector{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+  .qtype-btn{padding:6px 14px;border-radius:20px;border:2px solid var(--border);background:#fff;font-size:.8rem;cursor:pointer;}
+  .qtype-btn.active{border-color:var(--red);background:var(--red);color:#fff;}
+  #quiz-result{text-align:center;padding:30px;}
+  #quiz-result .score-big{font-size:3rem;font-weight:900;color:var(--red);}
+  .progress-bar-wrap{height:8px;background:#f0f0f0;border-radius:4px;margin-bottom:16px;}
+  .progress-bar{height:100%;background:var(--red);border-radius:4px;transition:width .3s;}
+
+  /* HANZI */
+  .hz-search{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+  .hz-search input{flex:1;min-width:120px;padding:10px 14px;border:2px solid var(--border);border-radius:10px;font-size:1rem;}
+  .hz-grid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+  .hz-chip{padding:6px 12px;border:2px solid var(--border);border-radius:20px;cursor:pointer;font-size:1.1rem;background:#fff;transition:all .2s;}
+  .hz-chip:hover,.hz-chip.active{border-color:var(--red);background:var(--red);color:#fff;}
+  #hz-panel{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;}
+  #hz-info{flex:1;min-width:200px;}
+  #hz-info .hz-char-title{font-size:2rem;color:var(--red);font-weight:700;}
+  #hz-info .hz-pinyin{font-size:1.1rem;color:var(--blue);margin:4px 0;}
+  #hz-info .hz-meaning{font-size:.95rem;color:var(--gray);line-height:1.6;}
+  .hz-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+  #hz-stroke-count{font-size:.8rem;color:#999;margin-top:6px;}
+
+  /* VOCAB TABLE */
+  .vocab-filter{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+  .vocab-filter input{flex:1;min-width:150px;padding:9px 14px;border:2px solid var(--border);border-radius:10px;font-size:.9rem;}
+  table{width:100%;border-collapse:collapse;font-size:.875rem;}
+  th{background:var(--red);color:#fff;padding:10px 8px;text-align:left;}
+  td{padding:9px 8px;border-bottom:1px solid #f0f0f0;vertical-align:top;line-height:1.5;}
+  tr:hover td{background:#fff5f5;}
+  .tag-word{font-size:1.2rem;font-weight:700;color:var(--red);}
+  .tag-pin{color:var(--blue);font-size:.85rem;}
+  .audio-btn{background:none;border:none;cursor:pointer;font-size:1rem;color:var(--blue);padding:2px 4px;}
+  .audio-btn:hover{color:var(--red);}
+  .badge-type{display:inline-block;font-size:.7rem;padding:1px 8px;border-radius:12px;font-weight:600;background:#e8e8e8;color:#555;}
+
+  /* READING */
+  .reading-section{border-left:4px solid var(--red);padding-left:16px;margin-bottom:20px;}
+  .reading-section h3{color:var(--red);font-size:1rem;margin-bottom:8px;}
+  .zh-text{font-size:1rem;line-height:2;color:#222;margin-bottom:8px;}
+  .vocab-hl{color:var(--red);font-weight:700;cursor:help;border-bottom:1px dashed var(--red);}
+  .vn-text{font-size:.88rem;color:var(--gray);line-height:1.7;font-style:italic;background:#fafafa;padding:8px 12px;border-radius:8px;}
+
+  /* GRAMMAR */
+  .grammar-block{background:var(--gold-light);border:1px solid #f0d060;border-radius:10px;padding:16px;margin-bottom:14px;}
+  .grammar-block h3{color:#7d6608;font-size:1rem;margin-bottom:8px;}
+  .grammar-block .pattern{background:#fff;border-radius:8px;padding:10px 14px;font-size:.9rem;color:#333;margin-bottom:8px;border-left:3px solid var(--gold);}
+  .grammar-example{font-size:.88rem;line-height:1.8;color:var(--gray);}
+  .grammar-example strong{color:var(--red);}
+
+  @media(max-width:520px){.options-grid{grid-template-columns:1fr;}.fc-char{font-size:3rem;}nav button{font-size:.72rem;padding:10px 3px;}}
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 HSK 6 — Bài 34: 为文物而生的人</h1>
+  <p>Người Sinh Ra Vì Di Vật · Flash Card · Trắc nghiệm · Audio · Viết chữ (HanziWriter)</p>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('flashcard',this)">🃏 Flashcard</button>
+  <button onclick="showTab('quiz',this)">📝 Trắc nghiệm</button>
+  <button onclick="showTab('hanzi',this)">✍️ Nét chữ</button>
+  <button onclick="showTab('vocab',this)">📖 Từ vựng</button>
+  <button onclick="showTab('reading',this)">📜 Bài khóa</button>
+  <button onclick="showTab('grammar',this)">🔵 Ngữ pháp</button>
+</nav>
+
+<!-- FLASHCARD -->
+<section id="flashcard" class="active">
+<div class="card">
+  <h2>🃏 Flashcard Từ Vựng</h2>
+  <div class="fc-controls">
+    <label style="font-size:.85rem">Lọc:
+      <select id="fc-filter" onchange="initFlashcard()">
+        <option value="all">Tất cả (50 từ)</option>
+        <option value="core">Từ chính</option>
+        <option value="chengyu">Thành ngữ</option>
+      </select>
+    </label>
+    <button class="btn btn-gold" onclick="shuffleFC()">🔀 Xáo</button>
+    <button class="btn btn-gray" onclick="initFlashcard()">↺ Reset</button>
+    <span id="fc-progress" style="margin-left:auto;font-size:.8rem;color:var(--gray)">0/0</span>
+  </div>
+  <div class="fc-scene" onclick="flipCard()">
+    <div class="fc-inner" id="fc-inner">
+      <div class="fc-front">
+        <div class="fc-char" id="fc-char">—</div>
+        <div class="fc-pinyin" id="fc-pinyin">—</div>
+        <div class="fc-type" id="fc-type">—</div>
+        <span class="fc-hint">👆 Chạm để lật</span>
+      </div>
+      <div class="fc-back">
+        <div class="fc-meaning" id="fc-meaning">—</div>
+        <div class="fc-sentence" id="fc-sentence">—</div>
+        <span class="fc-hint">← Lật lại</span>
+      </div>
+    </div>
+  </div>
+  <div style="text-align:center;margin-bottom:12px;">
+    <button class="tts-badge" onclick="speakCurrent()">🔊 Phát âm từ hiện tại</button>
+  </div>
+  <div class="fc-nav">
+    <button class="btn btn-gray" onclick="prevCard()">← Trước</button>
+    <button class="btn btn-red"  onclick="flipCard()">🔄 Lật thẻ</button>
+    <button class="btn btn-green" onclick="nextCard()">Tiếp →</button>
+  </div>
+</div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz">
+<div class="card">
+  <h2>📝 Trắc Nghiệm</h2>
+  <div id="quiz-setup">
+    <div class="quiz-type-selector">
+      <button class="qtype-btn active" onclick="setQType('zh2vn',this)">汉→Việt</button>
+      <button class="qtype-btn" onclick="setQType('vn2zh',this)">Việt→汉</button>
+      <button class="qtype-btn" onclick="setQType('pinyin',this)">汉→Pinyin</button>
+      <button class="qtype-btn" onclick="setQType('fill',this)">Điền câu</button>
+    </div>
+    <div style="margin-bottom:14px;font-size:.85rem;color:var(--gray);">
+      Số câu: <strong id="q-count-label">10</strong>
+      <input type="range" min="5" max="30" value="10" style="margin-left:10px;width:120px;"
+        oninput="document.getElementById('q-count-label').textContent=this.value" id="q-count">
+    </div>
+    <button class="btn btn-red" onclick="startQuiz()">▶ Bắt đầu</button>
+  </div>
+  <div id="quiz-main" style="display:none">
+    <div class="quiz-header">
+      <div class="progress-bar-wrap" style="flex:1;margin-right:12px;"><div class="progress-bar" id="qpbar" style="width:0%"></div></div>
+      <div class="quiz-score">✅<span id="q-correct">0</span> ❌<span id="q-wrong">0</span> | <span id="q-cur">1</span>/<span id="q-tot">10</span></div>
+    </div>
+    <div id="quiz-question"></div>
+    <div class="options-grid" id="quiz-options"></div>
+    <div id="quiz-feedback"></div>
+    <button class="btn btn-blue" id="quiz-next-btn" onclick="nextQuestion()" style="display:none">下一题 →</button>
+  </div>
+  <div id="quiz-result" style="display:none">
+    <div class="score-big" id="res-score">—</div>
+    <p id="res-msg"></p>
+    <p id="res-detail" style="color:#888;font-size:.85rem;"></p>
+    <div style="margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn btn-red" onclick="startQuiz()">🔄 Làm lại</button>
+      <button class="btn btn-gray" onclick="backSetup()">⚙️ Cài đặt</button>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- HANZI -->
+<section id="hanzi">
+<div class="card">
+  <h2>✍️ Xem & Luyện Viết Nét Chữ (HanziWriter)</h2>
+  <div class="hz-search">
+    <input type="text" id="hz-input" placeholder="Nhập 1 chữ Hán…" maxlength="1" oninput="hzFromInput()">
+    <button class="btn btn-red" onclick="hzFromInput()">🔍 Xem</button>
+  </div>
+  <p style="font-size:.8rem;color:#999;margin-bottom:8px;">Chọn nhanh từ bài:</p>
+  <div class="hz-grid" id="hz-chips"></div>
+  <div id="hz-panel">
+    <div id="hz-canvas-wrap"><div id="hz-target"></div><div id="hz-stroke-count"></div></div>
+    <div id="hz-info">
+      <div class="hz-char-title" id="hz-title">—</div>
+      <div class="hz-pinyin" id="hz-pin">—</div>
+      <div class="hz-meaning" id="hz-mean">—</div>
+      <div class="hz-btns">
+        <button class="btn btn-red"  onclick="hzAnimate()">▶ Hoạt họa</button>
+        <button class="btn btn-blue" onclick="hzQuiz()">✏️ Luyện viết</button>
+        <button class="btn btn-gray" onclick="hzReset()">↺ Hiện lại</button>
+        <button class="btn btn-gold" onclick="hzOneStroke()">1️⃣ Từng nét</button>
+        <button class="tts-badge" onclick="speakHz()">🔊</button>
+      </div>
+      <p style="font-size:.75rem;color:#aaa;margin-top:8px;">Dữ liệu nét: HanziWriter / Makemeahanzi</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- VOCAB -->
+<section id="vocab">
+<div class="card">
+  <h2>📖 Danh Sách 50 Từ Vựng Bài 34</h2>
+  <div class="vocab-filter">
+    <input type="text" id="vocab-search" placeholder="🔍 Tìm chữ, pinyin, nghĩa…" oninput="filterVocab()">
+    <button class="btn btn-gray" onclick="document.getElementById('vocab-search').value='';filterVocab()">✕</button>
+  </div>
+  <div style="overflow-x:auto;">
+    <table><thead><tr>
+      <th>Từ</th><th>Pinyin</th><th>Loại</th><th>Nghĩa TV</th><th>Ví dụ</th><th>🔊</th>
+    </tr></thead><tbody id="vocab-body"></tbody></table>
+  </div>
+  <p id="vocab-count" style="font-size:.8rem;color:#999;margin-top:8px;"></p>
+</div>
+</section>
+
+<!-- READING -->
+<section id="reading">
+<div class="card">
+  <h2>📜 Bài Khóa — 为文物而生的人</h2>
+  <p style="font-size:.85rem;color:#888;margin-bottom:16px;">Chữ <span style="color:var(--red);font-weight:700;">đỏ gạch chân</span> = từ mới. Rê chuột để xem nghĩa nhanh.</p>
+  <div id="reading-content"></div>
+</div>
+</section>
+
+<!-- GRAMMAR -->
+<section id="grammar">
+<div class="card">
+  <h2>🔵 Ngữ Pháp & Cấu Trúc Quan Trọng</h2>
+  <div id="grammar-content"></div>
+</div>
+</section>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+const VOCAB = [
+  {zh:'霞',pin:'xiá',type:'名',vn:'Ráng mây, vầng hồng',ex:'清晨，朝霞还没铺满天空，老人就已出门。',cat:'core'},
+  {zh:'朴素',pin:'pǔsù',type:'形',vn:'Giản dị, mộc mạc',ex:'她穿着朴素，从不追求名牌。',cat:'core'},
+  {zh:'温和',pin:'wēnhé',type:'形',vn:'Ôn hòa, nhẹ nhàng',ex:'她性情温和，从不大声说话。',cat:'core'},
+  {zh:'颠簸',pin:'diānbǒ',type:'动',vn:'Lắc lư, xóc nảy',ex:'小船随着海浪上下颠簸。',cat:'core'},
+  {zh:'巷',pin:'xiàng',type:'名',vn:'Ngõ hẻm',ex:'我们住在同一条小巷里。',cat:'core'},
+  {zh:'陶瓷',pin:'táocí',type:'名',vn:'Đồ gốm sứ',ex:'她买了一组漂亮的陶瓷娃娃。',cat:'core'},
+  {zh:'收藏',pin:'shōucáng',type:'动',vn:'Sưu tầm, lưu giữ',ex:'他的爱好是收藏邮票。',cat:'core'},
+  {zh:'鉴定',pin:'jiàndìng',type:'动',vn:'Giám định, thẩm định',ex:'这份鉴定报告显示，这块玉是明代的。',cat:'core'},
+  {zh:'无偿',pin:'wúcháng',type:'形',vn:'Miễn phí, không thù lao',ex:'她愿意无偿为杂志社写稿。',cat:'core'},
+  {zh:'赠送',pin:'zèngsòng',type:'动',vn:'Tặng, biếu',ex:'他赠送给我一本精装书。',cat:'core'},
+  {zh:'络绎不绝',pin:'luòyì bùjué',type:'成语',vn:'Nối tiếp không ngừng, tấp nập',ex:'大街上往来的行人络绎不绝。',cat:'chengyu'},
+  {zh:'文物',pin:'wénwù',type:'名',vn:'Di vật, di tích văn hóa',ex:'这件出土文物非常珍贵。',cat:'core'},
+  {zh:'同志',pin:'tóngzhì',type:'名',vn:'Đồng chí, đồng nghiệp',ex:'犯了错误改正了，仍然是个好同志。',cat:'core'},
+  {zh:'打包',pin:'dǎbāo',type:'动',vn:'Đóng gói, đóng hộp',ex:'他们正在打包去韩国的行李。',cat:'core'},
+  {zh:'搭配',pin:'dāpèi',type:'动',vn:'Phối hợp, kết hợp',ex:'这件衣服颜色搭配得很和谐。',cat:'core'},
+  {zh:'图案',pin:"tú'àn",type:'名',vn:'Hoa văn, họa tiết',ex:'地毯上的图案很匀称。',cat:'core'},
+  {zh:'威望',pin:'wēiwàng',type:'名',vn:'Uy tín, uy vọng',ex:'他在商界是一位很有威望的人。',cat:'core'},
+  {zh:'吝啬',pin:'lìnsè',type:'形',vn:'Keo kiệt, bủn xỉn',ex:'他非常吝啬，从不请别人吃饭。',cat:'core'},
+  {zh:'尚且',pin:'shàngqiě',type:'连',vn:'Còn như vậy, huống hồ',ex:'这东西大人尚且举不起，别说小孩了。',cat:'core'},
+  {zh:'不惜',pin:'bùxī',type:'动',vn:'Không tiếc, không ngại',ex:'他不惜一切来达到目的。',cat:'core'},
+  {zh:'可观',pin:'kěguān',type:'形',vn:'Đáng kể, khá lớn',ex:'他拥有相当可观的房产。',cat:'core'},
+  {zh:'皇帝',pin:'huángdì',type:'名',vn:'Hoàng đế, vua',ex:'封建社会皇帝有至高无上的权力。',cat:'core'},
+  {zh:'下旨',pin:'xiàzhǐ',type:'动',vn:'Ra chiếu chỉ, ban chỉ dụ',ex:'相传这对杯子是皇帝下旨烧制的。',cat:'core'},
+  {zh:'皇后',pin:'huánghòu',type:'名',vn:'Hoàng hậu',ex:'拿破仑为皇后加冕。',cat:'core'},
+  {zh:'销毁',pin:'xiāohuǐ',type:'动',vn:'Tiêu hủy, phá hủy',ex:'假冒产品一旦查获，一律销毁。',cat:'core'},
+  {zh:'手艺',pin:'shǒuyì',type:'名',vn:'Thủ công nghệ, tay nghề',ex:'他什么手艺也不会，找工作比较难。',cat:'core'},
+  {zh:'凝聚',pin:'níngjù',type:'动',vn:'Kết tụ, chứa đựng',ex:'这部作品凝聚了他一生的心血。',cat:'core'},
+  {zh:'结晶',pin:'jiéjīng',type:'名',vn:'Kết tinh, tinh hoa',ex:'这部巨著是他心血的结晶。',cat:'core'},
+  {zh:'籍贯',pin:'jíguàn',type:'名',vn:'Quê quán, nguyên quán',ex:'你的籍贯是哪里？',cat:'core'},
+  {zh:'采购',pin:'cǎigòu',type:'名/动',vn:'Mua hàng, thu mua',ex:'采购部门负责选择供应商。',cat:'core'},
+  {zh:'创业',pin:'chuàngyè',type:'动',vn:'Khởi nghiệp, lập nghiệp',ex:'现在正是年轻人创业的好时机。',cat:'core'},
+  {zh:'神圣',pin:'shénshèng',type:'形',vn:'Thiêng liêng, cao cả',ex:'教书育人是老师的神圣职责。',cat:'core'},
+  {zh:'使命',pin:'shǐmìng',type:'名',vn:'Sứ mệnh',ex:'他已经为国完成使命，安全归来。',cat:'core'},
+  {zh:'看待',pin:'kàndài',type:'动',vn:'Nhìn nhận, đối xử',ex:'不要把我当小孩看待。',cat:'core'},
+  {zh:'家属',pin:'jiāshǔ',type:'名',vn:'Người thân, gia thuộc',ex:'诊所只对职员和家属开放。',cat:'core'},
+  {zh:'泛滥',pin:'fànlàn',type:'动',vn:'Tràn lan, lũ lụt',ex:'我们不允许错误思想泛滥。',cat:'core'},
+  {zh:'拥护',pin:'yōnghù',type:'动',vn:'Ủng hộ, tôn trọng',ex:'村民们一致拥护他做村长。',cat:'core'},
+  {zh:'表彰',pin:'biǎozhāng',type:'动',vn:'Biểu dương, khen ngợi',ex:'他的表现得到了政府的表彰。',cat:'core'},
+  {zh:'荣誉',pin:'róngyù',type:'名',vn:'Danh dự, vinh dự',ex:'他在荣誉面前从不骄傲。',cat:'core'},
+  {zh:'奖励',pin:'jiǎnglì',type:'动',vn:'Khen thưởng, thưởng',ex:'公司奖励了表现优异的员工。',cat:'core'},
+  {zh:'称号',pin:'chēnghào',type:'名',vn:'Danh hiệu, tên gọi',ex:'她获得了世界冠军的称号。',cat:'core'},
+  {zh:'争气',pin:'zhēngqì',type:'动',vn:'Làm vẻ vang, tranh khí',ex:'妹妹一定能考上好大学，为家争气。',cat:'core'},
+  {zh:'沾光',pin:'zhānguāng',type:'动',vn:'Hưởng lợi nhờ người khác',ex:'那家饭店在电影院附近因而沾光。',cat:'core'},
+  {zh:'品质',pin:'pǐnzhì',type:'名',vn:'Phẩm chất',ex:'小明是个品质优良的好孩子。',cat:'core'},
+  {zh:'乐意',pin:'lèyì',type:'动',vn:'Sẵn lòng, vui lòng',ex:'我非常乐意为你做这件事。',cat:'core'},
+  {zh:'精益求精',pin:'jīng yì qiú jīng',type:'成语',vn:'Tinh mà muốn tinh hơn, không ngừng cầu tiến',ex:'在学习上，我们要精益求精。',cat:'chengyu'},
+  {zh:'次序',pin:'cìxù',type:'名',vn:'Thứ tự, trình tự',ex:'请大家按次序上车，不要拥挤。',cat:'core'},
+  {zh:'朝代',pin:'cháodài',type:'名',vn:'Triều đại',ex:'中国历史上有多少个朝代？',cat:'core'},
+  {zh:'威信',pin:'wēixìn',type:'名',vn:'Uy tín (đáng tin cậy)',ex:'班长在我们班很有威信。',cat:'core'},
+  {zh:'当代',pin:'dāngdài',type:'名',vn:'Đương đại, thời nay',ex:'他收藏了不少当代名人字画。',cat:'core'},
+  {zh:'泰斗',pin:'tàidǒu',type:'名',vn:'Bậc thái đẩu, thầy tuyệt đỉnh',ex:'他是学界泰斗，受到全国人民的爱戴。',cat:'core'},
+];
+
+const READING_DATA = [
+  {title:'Đoạn 1 — Hình ảnh cụ già giản dị',
+   zh:'几十年前，北京街头远不及今天繁华。清晨，朝<hl d="霞 xiá: Ráng mây">霞</hl>还没铺满天空，一位衣着<hl d="朴素 pǔsù: Giản dị">朴素</hl>、性情<hl d="温和 wēnhé: Ôn hòa">温和</hl>的老人，坐着一路<hl d="颠簸 diānbǒ: Lắc lư">颠簸</hl>的公共汽车去上班。到站了，他慢慢地从车上走下来，走过他熟悉的大街小<hl d="巷 xiàng: Ngõ hẻm">巷</hl>，步行到故宫博物院。他就是著名的古<hl d="陶瓷 táocí: Gốm sứ">陶瓷</hl><hl d="收藏 shōucáng: Sưu tầm">收藏</hl>家、<hl d="鉴定 jiàndìng: Thẩm định">鉴定</hl>家孙瀛洲。',
+   vn:'Mấy chục năm trước, phố phường Bắc Kinh còn kém xa sự phồn hoa hôm nay. Sáng sớm, ráng hồng chưa phủ khắp bầu trời, một cụ già ăn mặc giản dị, tính tình ôn hòa ngồi chiếc xe buýt lắc lư đi làm. Đến trạm, cụ đi bộ qua những ngõ hẻm quen thuộc đến Bảo tàng Cố Cung — nhà sưu tầm và thẩm định gốm sứ cổ nổi tiếng Tôn Doanh Châu.'},
+  {title:'Đoạn 2 — Năm 1956 đáng nhớ',
+   zh:'那一年孙瀛洲将自己精心<hl d="收藏 shōucáng: Sưu tầm">收藏</hl>的3000余件<hl d="文物 wénwù: Di vật">文物</hl><hl d="无偿 wúcháng: Miễn phí">无偿</hl><hl d="赠送 zèngsòng: Tặng">赠送</hl>给了故宫博物院。那些日子，家里人来人往，<hl d="络绎不绝: Tấp nập không ngừng">络绎不绝</hl>，人们忙着对捐献的<hl d="文物 wénwù: Di vật">文物</hl>登记造册，之后，故宫的<hl d="同志 tóngzhì: Đồng chí">同志</hl>就来<hl d="打包 dǎbāo: Đóng gói">打包</hl>装箱了。父亲说这是咱家最值钱的东西，故宫里也没有，说话时脸上充满了自豪。',
+   vn:'Năm đó ông vô tư tặng hơn 3000 hiện vật dày công sưu tầm cho Bảo tàng Cố Cung. Những ngày đó người ra kẻ vào tấp nập, mọi người tất bật đăng ký lập danh sách di vật, sau đó các đồng chí Cố Cung đến đóng gói vào thùng. Cha nói đây là thứ quý nhất trong nhà, Cố Cung cũng không có — mặt đầy vẻ tự hào.'},
+  {title:'Đoạn 3 — Cặp chén quý giá',
+   zh:'那对造型秀巧的斗彩瓷杯：色调柔和宁静，<hl d="搭配 dāpèi: Phối hợp">搭配</hl>的<hl d="图案 tú\'àn: Hoa văn">图案</hl>是两只在山石花草间飞舞的蝴蝶，淡雅赏心悦目。相传这对杯子是<hl d="皇帝 huángdì: Hoàng đế">皇帝</hl>专门<hl d="下旨 xiàzhǐ: Ra chiếu chỉ">下旨</hl>烧制的。当年共烧成5对，其余4对全部<hl d="销毁 xiāohuǐ: Tiêu hủy">销毁</hl>，<hl d="手艺 shǒuyì: Tay nghề">手艺</hl>人处死，工艺失传，这对<hl d="凝聚 níngjù: Kết tụ">凝聚</hl>着先人智慧<hl d="结晶 jiéjīng: Kết tinh">结晶</hl>的杯子成了存世孤品。',
+   vn:'Cặp chén sứ đấu thái — màu sắc dịu dàng, hoa văn là hai con bướm bay lượn giữa đá núi hoa cỏ, thanh nhã tuyệt đẹp. Tương truyền hoàng đế ban chiếu nung 5 cặp, chọn ra cặp này rồi 4 cặp còn lại đều tiêu hủy, xử tử thợ thủ công, kỹ thuật thất truyền — cặp chén kết tinh trí tuệ người xưa trở thành vật duy nhất trên đời.'},
+  {title:'Đoạn 4 — Thân thế và sự nghiệp',
+   zh:'孙瀛洲的<hl d="籍贯 jíguàn: Quê quán">籍贯</hl>是河北，13岁到北京做学徒，之后做过<hl d="采购 cǎigòu: Thu mua">采购</hl>、副经理。1923年自己<hl d="创业 chuàngyè: Khởi nghiệp">创业</hl>开古玩店，在古董界很有<hl d="威望 wēiwàng: Uy tín">威望</hl>。尽管私藏丰厚，生活却有些<hl d="吝啬 lìnsè: Keo kiệt">吝啬</hl>，过年孩子吃的糖葫芦都是自制的。他对孩子<hl d="尚且 shàngqiě: Còn như vậy">尚且</hl>如此，可是，为了收购斗彩三秋杯，却是<hl d="不惜 bùxī: Không tiếc">不惜</hl>重金，收藏了数量相当<hl d="可观 kěguān: Đáng kể">可观</hl>的陶瓷精品。',
+   vn:'Quê Hà Bắc, 13 tuổi lên Bắc Kinh làm học việc, sau đó làm thu mua, phó giám đốc. Năm 1923 tự khởi nghiệp mở cửa hàng đồ cổ, rất có uy tín trong giới. Dù sưu tầm nhiều nhưng cuộc sống có phần keo kiệt — ngày Tết tự làm kẹo hồ lô cho con. Đối với con cái còn như vậy, nhưng để mua Đấu thái Tam Thu Bôi lại không tiếc trọng kim.'},
+  {title:'Đoạn 5 — Sứ mệnh và di sản',
+   zh:'父亲来到这个世界好像只有一个<hl d="神圣 shénshèng: Thiêng liêng">神圣</hl>的<hl d="使命 shǐmìng: Sứ mệnh">使命</hl>——保护文物。子女们回答：今天也会<hl d="拥护 yōnghù: Ủng hộ">拥护</hl>父亲的选择，就像父亲捐出文物不是为了<hl d="表彰 biǎozhāng: Biểu dương">表彰</hl>，不是为了<hl d="荣誉 róngyù: Danh dự">荣誉</hl>，不是为了<hl d="奖励 jiǎnglì: Khen thưởng">奖励</hl>，也没想得到什么<hl d="称号 chēnghào: Danh hiệu">称号</hl>，这些东西本就属于国家，属于全人类。孙家后人很<hl d="争气 zhēngqì: Làm vẻ vang">争气</hl>，父亲留给他们最大的财富就是高洁的<hl d="品质 pǐnzhì: Phẩm chất">品质</hl>。',
+   vn:'Con cái nói cha đến thế gian dường như chỉ có một sứ mệnh thiêng liêng — bảo vệ di vật. Họ trả lời: Chúng tôi cũng sẽ ủng hộ sự lựa chọn của cha — cha hiến tặng không phải vì biểu dương, không phải vì danh dự, không phải vì khen thưởng, cũng không nghĩ đến danh hiệu — những thứ này vốn thuộc về quốc gia, thuộc về toàn nhân loại. Tài sản lớn nhất cha để lại là phẩm chất thanh cao.'},
+  {title:'Đoạn 6 — Bậc thái đẩu thẩm định',
+   zh:'孙瀛洲受聘于故宫博物院，很<hl d="乐意 lèyì: Sẵn lòng">乐意</hl>接受工作，更是<hl d="精益求精 jīng yì qiú jīng: Tinh mà muốn tinh hơn">精益求精</hl>。一次他让人打乱陶瓷的<hl d="次序 cìxù: Thứ tự">次序</hl>，闭着眼睛，只用手摸，就准确说出各种文物的<hl d="朝代 cháodài: Triều đại">朝代</hl>、名称。在假货<hl d="泛滥 fànlàn: Tràn lan">泛滥</hl>的文物界，他是最有<hl d="威信 wēixìn: Uy tín">威信</hl>的名片。<hl d="当代 dāngdài: Đương đại">当代</hl>社会，称"专家"容易，称"大家"的不多，孙瀛洲就是人人心服口服的国家级别的"大家"，弟子已成为古陶瓷<hl d="鉴定 jiàndìng: Thẩm định">鉴定</hl>的<hl d="泰斗 tàidǒu: Thái đẩu">泰斗</hl>。',
+   vn:'Ông được mời vào Cố Cung và rất vui lòng nhận việc, trong công việc càng thêm tinh mà muốn tinh hơn. Một lần ông nhắm mắt chỉ dùng tay sờ, chính xác lần lượt nói ra triều đại và tên gọi của từng di vật. Trong giới di vật hàng giả tràn lan, ông là tấm danh thiếp uy tín nhất. Được gọi là "chuyên gia" dễ, nhưng đáng gọi là "đại gia" thì không nhiều — Tôn Doanh Châu là "đại gia" ai cũng tâm phục khẩu phục.'},
+];
+
+const GRAMMAR_DATA = [
+  {title:'① 尚且…何况… — Còn như vậy, huống hồ…',
+   pattern:'[A] + 尚且 + [tình huống] ，[B khó hơn] + 何况/更 + …',
+   desc:'Đưa ví dụ A (dễ) để suy ra kết luận về B (khó/cực hơn).',
+   ex:[{zh:'他对孩子<strong>尚且</strong>如此节俭，对自己就更不难想象了。',vn:'Đối với con cái còn tiết kiệm như vậy, với bản thân ông không khó tưởng tượng.'},
+       {zh:'小学生<strong>尚且</strong>明白这些道理，<strong>何况</strong>大学生呢？',vn:'Học sinh tiểu học còn hiểu được, huống hồ sinh viên đại học?'}]},
+  {title:'② 当时/当年/当代/当地/当场',
+   pattern:'当 + [thời gian/địa điểm]',
+   desc:'当时(lúc bấy giờ)·当年(năm đó)·当代(đương đại)·当地(địa phương đó)·当场(ngay tại chỗ)',
+   ex:[{zh:'孙瀛洲在<strong>当时</strong>的古董界很有威望。',vn:'Tôn Doanh Châu rất có uy tín trong giới đồ cổ thời đó.'},
+       {zh:'<strong>当代</strong>社会，被称为"专家"容易。',vn:'Xã hội đương đại, được gọi là "chuyên gia" dễ.'},
+       {zh:'他刚伸手，就被警察<strong>当场</strong>抓获。',vn:'Anh ta vừa thò tay đã bị cảnh sát bắt ngay tại chỗ.'}]},
+  {title:'③ 不是为了A，不是为了B，也没想C',
+   pattern:'三个否定并列 → 强调动机的纯粹性',
+   desc:'Ba vế phủ định song song, nhấn mạnh sự vô tư trong động cơ.',
+   ex:[{zh:'<strong>不是</strong>为了表彰，<strong>不是</strong>为了荣誉，<strong>也没想</strong>得到什么称号。',vn:'Không phải vì biểu dương, không phải vì danh dự, cũng không nghĩ đến danh hiệu.'}]},
+  {title:'④ 被称为…容易，…也不难，但称得上…的不多',
+   pattern:'A容易，B也不难，但C的不多 → 层进式对比',
+   desc:'Tăng dần rồi đột ngột nhấn mạnh điều hiếm, nổi bật sự xuất chúng.',
+   ex:[{zh:'<strong>被称为</strong>"专家"<strong>容易</strong>，称为"著名专家"<strong>也不难</strong>，<strong>但</strong>称得上"大家"的<strong>不多</strong>。',vn:'Được gọi là "chuyên gia" dễ, "chuyên gia nổi tiếng" cũng không khó, nhưng đáng gọi là "đại gia" thì không nhiều.'}]},
+  {title:'⑤ 温和 vs 温柔 — Phân biệt từ đồng nghĩa',
+   pattern:'温和(rộng hơn, cả khí hậu) vs 温柔(chủ yếu nữ, hẹp hơn)',
+   desc:'温和 dùng cho người, thái độ, khí hậu. 温柔 chủ yếu dùng cho phụ nữ, không dùng cho khí hậu.',
+   ex:[{zh:'昆明气候<strong>温和</strong>，四季如春。✓',vn:'Khí hậu Côn Minh ôn hòa, bốn mùa như xuân.'},
+       {zh:'苏州气候<strong>温柔</strong>。✗ → 应用温和',vn:'SAI! Khí hậu không dùng 温柔.'},
+       {zh:'她<strong>温柔</strong>地开导我，使我心灵得到抚慰。✓',vn:'Cô ấy nhẹ nhàng dịu dàng an ủi tôi.'}]},
+];
+
+// ─── TABS ───────────────────────────────────────────────────────────────────
+function showTab(id, btn) {
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(btn) btn.classList.add('active');
+}
+
+// ─── FLASHCARD ──────────────────────────────────────────────────────────────
+let fcDeck=[],fcIdx=0,fcFlipped=false;
+function getDeck(){
+  const f=document.getElementById('fc-filter').value;
+  if(f==='all') return [...VOCAB];
+  if(f==='core') return VOCAB.filter(v=>v.cat==='core');
+  return VOCAB.filter(v=>v.cat==='chengyu');
+}
+function initFlashcard(){fcDeck=getDeck();fcIdx=0;fcFlipped=false;document.getElementById('fc-inner').classList.remove('flipped');renderCard();}
+function renderCard(){
+  const v=fcDeck[fcIdx];
+  document.getElementById('fc-char').textContent=v.zh;
+  document.getElementById('fc-pinyin').textContent=v.pin;
+  document.getElementById('fc-type').textContent=v.type;
+  document.getElementById('fc-meaning').textContent=v.vn;
+  document.getElementById('fc-sentence').textContent=v.ex;
+  document.getElementById('fc-progress').textContent=(fcIdx+1)+'/'+fcDeck.length;
+  fcFlipped=false;document.getElementById('fc-inner').classList.remove('flipped');
+}
+function flipCard(){fcFlipped=!fcFlipped;document.getElementById('fc-inner').classList.toggle('flipped',fcFlipped);}
+function nextCard(){if(fcIdx<fcDeck.length-1){fcIdx++;renderCard();}}
+function prevCard(){if(fcIdx>0){fcIdx--;renderCard();}}
+function shuffleFC(){fcDeck=getDeck().sort(()=>Math.random()-.5);fcIdx=0;renderCard();}
+function speakCurrent(){const v=fcDeck[fcIdx];speak(v.zh+'。'+v.ex);}
+
+// ─── QUIZ ────────────────────────────────────────────────────────────────────
+let qType='zh2vn',qDeck=[],qCur=0,qCorr=0,qWrong=0,qDone=false;
+function setQType(t,el){qType=t;document.querySelectorAll('.qtype-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');}
+function startQuiz(){
+  const n=parseInt(document.getElementById('q-count').value);
+  qDeck=shuffle([...VOCAB]).slice(0,n);qCur=0;qCorr=0;qWrong=0;qDone=false;
+  document.getElementById('quiz-setup').style.display='none';
+  document.getElementById('quiz-result').style.display='none';
+  document.getElementById('quiz-main').style.display='block';
+  document.getElementById('q-tot').textContent=qDeck.length;
+  renderQ();
+}
+function backSetup(){
+  document.getElementById('quiz-setup').style.display='block';
+  document.getElementById('quiz-result').style.display='none';
+  document.getElementById('quiz-main').style.display='none';
+}
+function renderQ(){
+  if(qCur>=qDeck.length){showRes();return;}
+  qDone=false;
+  const v=qDeck[qCur];
+  document.getElementById('q-cur').textContent=qCur+1;
+  document.getElementById('qpbar').style.width=(qCur/qDeck.length*100)+'%';
+  document.getElementById('quiz-feedback').textContent='';
+  document.getElementById('quiz-feedback').className='';
+  document.getElementById('quiz-next-btn').style.display='none';
+  const others=VOCAB.filter(x=>x.zh!==v.zh);
+  const opts=shuffle(others).slice(0,3);
+  const all=shuffle([v,...opts]);
+  const ci=all.indexOf(v);
+  let qh='',oh='';
+  if(qType==='zh2vn'){
+    qh=`<div style="text-align:center"><span id="quiz-char-big">${v.zh}</span><div id="quiz-pinyin-hint">${v.pin} (${v.type})</div></div><p style="margin-top:8px">Chọn nghĩa tiếng Việt đúng:</p>`;
+    all.forEach((o,i)=>oh+=`<button class="opt-btn" onclick="chkA(${i},${ci},this)">${o.vn}</button>`);
+  } else if(qType==='vn2zh'){
+    qh=`<p>Từ tiếng Việt: <strong style="color:var(--green);font-size:1.1rem">${v.vn}</strong></p><p style="margin-top:8px">Chọn chữ Hán đúng:</p>`;
+    all.forEach((o,i)=>oh+=`<button class="opt-btn" onclick="chkA(${i},${ci},this)"><span style="font-size:1.4rem">${o.zh}</span><br><small style="color:#999">${o.pin}</small></button>`);
+  } else if(qType==='pinyin'){
+    qh=`<div style="text-align:center"><span id="quiz-char-big">${v.zh}</span></div><p style="margin-top:8px">Chọn pinyin đúng:</p>`;
+    all.forEach((o,i)=>oh+=`<button class="opt-btn" onclick="chkA(${i},${ci},this)">${o.pin}</button>`);
+  } else {
+    const sent=v.ex.replace(v.zh,'______');
+    qh=`<p>Điền từ thích hợp vào chỗ trống:</p><div style="background:#f8f8f8;border-radius:8px;padding:12px;margin:10px 0;font-size:1rem;line-height:1.8">${sent}</div>`;
+    all.forEach((o,i)=>oh+=`<button class="opt-btn" onclick="chkA(${i},${ci},this)"><span style="font-size:1.2rem">${o.zh}</span> ${o.pin}</button>`);
+  }
+  document.getElementById('quiz-question').innerHTML=qh;
+  document.getElementById('quiz-options').innerHTML=oh;
+}
+function chkA(chosen,correct,btn){
+  if(qDone)return;qDone=true;
+  const btns=document.querySelectorAll('.opt-btn');
+  btns.forEach(b=>b.disabled=true);
+  btns[correct].classList.add('correct');
+  const v=qDeck[qCur];
+  const fb=document.getElementById('quiz-feedback');
+  if(chosen===correct){qCorr++;btn.classList.add('correct');fb.textContent='✅ Chính xác! '+v.ex;fb.className='correct';}
+  else{qWrong++;btn.classList.add('wrong');fb.textContent='❌ Sai. Đáp án: '+v.zh+' ('+v.pin+') — '+v.vn;fb.className='wrong';}
+  document.getElementById('q-correct').textContent=qCorr;
+  document.getElementById('q-wrong').textContent=qWrong;
+  document.getElementById('quiz-next-btn').style.display='inline-block';
+  speak(v.zh);
+}
+function nextQuestion(){qCur++;renderQ();}
+function showRes(){
+  document.getElementById('quiz-main').style.display='none';
+  document.getElementById('quiz-result').style.display='block';
+  const pct=Math.round(qCorr/qDeck.length*100);
+  document.getElementById('res-score').textContent=pct+'%';
+  document.getElementById('res-msg').textContent=pct>=80?'🏆 Xuất sắc! Nắm vững bài rồi!':pct>=60?'👍 Khá tốt! Ôn lại từ sai nhé.':'💪 Cần luyện thêm. Xem lại flashcard!';
+  document.getElementById('res-detail').textContent='✅ '+qCorr+' đúng | ❌ '+qWrong+' sai | Tổng '+qDeck.length+' câu';
+}
+
+// ─── HANZI WRITER ────────────────────────────────────────────────────────────
+let hzWriter=null,hzCurChar='';
+const HZ_CHARS=[...'霞朴素温和颠巷陶瓷收藏鉴定无偿赠送文物同志打包搭配图案威望吝啬不惜皇帝后销毁手艺凝聚结晶籍贯采购创业神圣使命看待家属泛滥拥护表彰荣誉奖励称号争气品质乐意次序朝代威信代斗'];
+function buildHzChips(){
+  const g=document.getElementById('hz-chips');
+  const seen=new Set();
+  HZ_CHARS.split('').forEach(c=>{
+    if(/[\u4e00-\u9fff]/.test(c)&&!seen.has(c)){
+      seen.add(c);
+      const b=document.createElement('button');
+      b.className='hz-chip';b.textContent=c;
+      b.onclick=()=>loadHz(c,b);g.appendChild(b);
+    }
+  });
+}
+function hzFromInput(){const c=document.getElementById('hz-input').value.trim();if(c&&/[\u4e00-\u9fff]/.test(c))loadHz(c,null);}
+function loadHz(char,btn){
+  document.querySelectorAll('.hz-chip').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  hzCurChar=char;
+  const found=VOCAB.find(v=>v.zh===char||v.zh.includes(char));
+  document.getElementById('hz-title').textContent=char;
+  document.getElementById('hz-pin').textContent=found?found.pin:'—';
+  document.getElementById('hz-mean').textContent=found?found.vn:'—';
+  const wrap=document.getElementById('hz-target');wrap.innerHTML='';
+  document.getElementById('hz-stroke-count').textContent='';
+  const sz=Math.min(220,window.innerWidth-60);
+  hzWriter=HanziWriter.create('hz-target',char,{width:sz,height:sz,padding:10,showOutline:true,strokeColor:'#c0392b',outlineColor:'#ddd',strokeAnimationSpeed:1.5,delayBetweenStrokes:200});
+}
+function hzAnimate(){if(hzWriter)hzWriter.animateCharacter();}
+function hzReset(){if(hzWriter)hzWriter.showCharacter();}
+function hzOneStroke(){if(hzWriter)hzWriter.animateStroke();}
+function speakHz(){if(hzCurChar)speak(hzCurChar);}
+function hzQuiz(){
+  if(!hzWriter)return;
+  const wrap=document.getElementById('hz-target');wrap.innerHTML='';
+  document.getElementById('hz-stroke-count').textContent='Hãy vẽ từng nét…';
+  const sz=Math.min(220,window.innerWidth-60);
+  hzWriter=HanziWriter.create('hz-target',hzCurChar,{width:sz,height:sz,padding:10,showOutline:true,showCharacter:false,strokeColor:'#2980b9',outlineColor:'#eee',highlightColor:'#27ae60'});
+  hzWriter.quiz({
+    onMistake:()=>{},
+    onCorrectStroke:d=>{document.getElementById('hz-stroke-count').textContent='Nét '+(d.strokeNum+1)+'/'+d.totalStrokes+' ✅';},
+    onComplete:d=>{document.getElementById('hz-stroke-count').textContent='🎉 Xong! Sai '+d.totalMistakes+' lần';}
+  });
+}
+
+// ─── VOCAB TABLE ─────────────────────────────────────────────────────────────
+function buildVocab(){renderVocab(VOCAB);}
+function renderVocab(data){
+  const tb=document.getElementById('vocab-body');tb.innerHTML='';
+  data.forEach(v=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><span class="tag-word">${v.zh}</span></td><td><span class="tag-pin">${v.pin}</span></td><td><span class="badge-type">${v.type}</span></td><td>${v.vn}</td><td style="color:#555;font-size:.82rem">${v.ex}</td><td><button class="audio-btn" onclick="speak('${v.zh.replace(/'/g,"\\'")}')">🔊</button></td>`;
+    tb.appendChild(tr);
+  });
+  document.getElementById('vocab-count').textContent='Hiển thị '+data.length+' / '+VOCAB.length+' từ';
+}
+function filterVocab(){
+  const q=document.getElementById('vocab-search').value.toLowerCase();
+  if(!q){renderVocab(VOCAB);return;}
+  renderVocab(VOCAB.filter(v=>v.zh.includes(q)||v.pin.toLowerCase().includes(q)||v.vn.toLowerCase().includes(q)||v.ex.includes(q)));
+}
+
+// ─── READING ─────────────────────────────────────────────────────────────────
+function buildReading(){
+  const cont=document.getElementById('reading-content');
+  READING_DATA.forEach(p=>{
+    // Convert <hl d="...">text</hl> to tooltip spans
+    const zhHtml=p.zh.replace(/<hl d="([^"]+)">([^<]+)<\/hl>/g,
+      (_,tip,txt)=>`<span class="vocab-hl" title="${tip}">${txt}</span>`);
+    const zhRaw=p.zh.replace(/<hl[^>]*>([^<]+)<\/hl>/g,'$1');
+    const div=document.createElement('div');
+    div.className='reading-section';
+    div.innerHTML=`<h3>${p.title}</h3><button class="tts-badge" onclick="speak(\`${zhRaw}\`)">🔊 Phát âm đoạn này</button><div class="zh-text">${zhHtml}</div><div class="vn-text">🇻🇳 ${p.vn}</div>`;
+    cont.appendChild(div);
+  });
+}
+
+// ─── GRAMMAR ─────────────────────────────────────────────────────────────────
+function buildGrammar(){
+  const cont=document.getElementById('grammar-content');
+  GRAMMAR_DATA.forEach(g=>{
+    const exHtml=g.ex.map(e=>`<div style="margin-bottom:10px"><div class="grammar-example">${e.zh}</div><div style="font-size:.82rem;color:#888;font-style:italic;margin-left:8px">${e.vn}</div></div>`).join('');
+    const div=document.createElement('div');
+    div.className='grammar-block';
+    div.innerHTML=`<h3>${g.title}</h3><div class="pattern">${g.pattern}</div><p style="font-size:.84rem;color:#666;margin-bottom:10px">${g.desc}</p>${exHtml}`;
+    cont.appendChild(div);
+  });
+}
+
+// ─── UTILS ───────────────────────────────────────────────────────────────────
+function speak(text){
+  const u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=.85;
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+initFlashcard();
+buildHzChips();
+buildVocab();
+buildReading();
+buildGrammar();
+</script>
+</body>
+</html>"""
+
+with open('/mnt/user-data/outputs/bai34_hsk6.html', 'w', encoding='utf-8') as f:
+    f.write(html)
+print('OK', len(html), 'chars')
+PY
