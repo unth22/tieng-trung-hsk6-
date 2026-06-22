@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Học Từ Vựng Tiếng Trung Kỹ Thuật</title>
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7/dist/hanzi-writer.min.js"></script>
+<style>
+body{font-family:Arial,sans-serif;max-width:1000px;margin:auto;padding:20px;background:#f5f5f5}
+.card,.quiz,.writer{background:#fff;padding:20px;border-radius:12px;margin:15px 0}
+.hanzi{font-size:56px;font-weight:bold}
+button{padding:10px 15px;margin:5px}
+#writer-target{width:300px;height:300px}
+</style>
+</head>
+<body>
+<h1>Từ vựng Tiếng Trung Kỹ Thuật</h1>
+
+<div class="card">
+<h2>Flashcard</h2>
+<div class="hanzi" id="hanzi"></div>
+<div id="pinyin"></div>
+<div id="meaning"></div>
+<button onclick="flip()">Hiện/Nhẩn nghĩa</button>
+<button onclick="prevWord()">◀</button>
+<button onclick="nextWord()">▶</button>
+<button onclick="speakWord()">🔊</button>
+<button onclick="showStroke()">✍</button>
+</div>
+
+<div class="quiz">
+<h2>Trắc nghiệm</h2>
+<div id="question"></div>
+<div id="answers"></div>
+<div id="result"></div>
+</div>
+
+<div class="writer">
+<h2>HanziWriter</h2>
+<div id="writer-target"></div>
+</div>
+
+<script>
+const words=[
+{h:"组立",p:"zǔ lì",m:"Lắp ráp"},
+{h:"技术员",p:"jìshùyuán",m:"Kỹ thuật viên"},
+{h:"大力钳",p:"dàlì qián",m:"Kìm bấm"},
+{h:"螺丝",p:"luósī",m:"Ốc vít"},
+{h:"活动扳手",p:"huódòng bānshǒu",m:"Mỏ lết"},
+{h:"锉刀",p:"cuòdāo",m:"Dũa"},
+{h:"螺丝刀",p:"luósīdāo",m:"Tua vít"},
+{h:"电锤",p:"diànchuí",m:"Búa điện"},
+{h:"工程师",p:"gōngchéngshī",m:"Kỹ sư"},
+{h:"自动化",p:"zìdònghuà",m:"Tự động hóa"},
+{h:"电路图",p:"diànlùtú",m:"Sơ đồ điện"},
+{h:"建设工程",p:"jiànshè gōngchéng",m:"Công trình xây dựng"}
+];
+
+let idx=0,show=false;
+function render(){
+document.getElementById("hanzi").innerText=words[idx].h;
+document.getElementById("pinyin").innerText=words[idx].p;
+document.getElementById("meaning").innerText=show?words[idx].m:"???";
+}
+function flip(){show=!show;render();}
+function nextWord(){idx=(idx+1)%words.length;show=false;render();}
+function prevWord(){idx=(idx-1+words.length)%words.length;show=false;render();}
+function speakWord(){
+let u=new SpeechSynthesisUtterance(words[idx].h);
+u.lang="zh-CN";
+speechSynthesis.speak(u);
+}
+function showStroke(){
+document.getElementById("writer-target").innerHTML="";
+HanziWriter.create('writer-target',words[idx].h[0],{
+width:300,height:300,padding:5,showOutline:true
+}).animateCharacter();
+}
+
+function shuffle(a){return [...a].sort(()=>Math.random()-0.5)}
+function makeQuiz(){
+const correct=words[Math.floor(Math.random()*words.length)];
+const opts=shuffle([correct.m,...shuffle(words.filter(x=>x!==correct)).slice(0,3).map(x=>x.m)]);
+document.getElementById("question").innerHTML="Nghĩa của <b>"+correct.h+"</b> là gì?";
+document.getElementById("answers").innerHTML=opts.map(o=>
+`<button onclick="check('${o}','${correct.m}')">${o}</button>`).join("");
+}
+function check(a,c){
+document.getElementById("result").innerText=a===c?"Đúng!":"Sai! Đáp án: "+c;
+setTimeout(makeQuiz,1500);
+}
+render(); makeQuiz(); showStroke();
+</script>
+</body>
+</html>
