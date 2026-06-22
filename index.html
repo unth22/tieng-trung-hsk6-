@@ -1,7 +1,4 @@
-python3 - << 'PY'
-content = open('/dev/stdin').read() if False else None
-
-html = r"""<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
@@ -602,9 +599,4 @@ buildReading();
 buildGrammar();
 </script>
 </body>
-</html>"""
-
-with open('/mnt/user-data/outputs/bai34_hsk6.html', 'w', encoding='utf-8') as f:
-    f.write(html)
-print('OK', len(html), 'chars')
-PY
+</html>
